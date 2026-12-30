@@ -5,3 +5,6 @@ __pycache__/
 instance/
 *.db
 .vscode/
+
+## Files 
+REGISTER_NOTES.py

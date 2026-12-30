@@ -1,0 +1,7 @@
+## Bizowner_Deadlines Project Summary
+
+Core idea: My app is about managing business owner deadlines.
+Main entry file: run.py
+App package: bizowner_deadlines
+User model fields: id, email, password_hash, created_at
+Auth so far: registration endpoint not done yet
