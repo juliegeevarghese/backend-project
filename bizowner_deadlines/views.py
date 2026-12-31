@@ -1,7 +1,10 @@
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, jsonify, request, current_app
 from werkzeug.security import generate_password_hash
 from .models import User
 from .extensions import db
+
+import datetime as dt
+import jwt
 
 
 bp = Blueprint("main", __name__)
@@ -63,3 +66,43 @@ def register():
         "email": new_user.email,
         "created_at": new_user.created_at.isoformat()
     }), 201
+
+@bp.route("/login", methods=["POST"])
+def login():
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict): 
+        return jsonify({
+            "code": "validation_error",
+            "message": "Request body must be a JSON object"
+        }), 400
+
+    email = data.get("email")
+    password = data.get("password")
+    
+    if not email or not password:
+        return jsonify({
+            "code": "validation_error",
+            "message": "Email and password are required"
+        }), 400
+
+    user = User.query.filter_by(email=email).first()
+
+    if not user or not user.check_password(password):
+        return jsonify({
+            "code": "invalid_credentials",
+            "message": "Invalid email or password"
+        }), 401
+
+    secret = current_app.config["JWT_SECRET"]
+    lifetime = current_app.config["JWT_LIFETIME_SECONDS"]
+
+    now = dt.datetime.utcnow()
+    payload = {
+        "sub": str(user.id),
+        "role": "user",  # or user.role if you have that field
+        "exp": now + dt.timedelta(seconds=lifetime),
+    }
+
+    token = jwt.encode(payload, secret, algorithm="HS256")
+
+    return jsonify({"access_token": token}), 200
