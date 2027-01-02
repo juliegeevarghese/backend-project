@@ -1,7 +1,8 @@
-from flask import Blueprint, jsonify, request, current_app
+from flask import Blueprint, jsonify, request, current_app, g
 from werkzeug.security import generate_password_hash
 from .models import User
 from .extensions import db
+from functools import wraps
 
 import datetime as dt
 import jwt
@@ -9,8 +10,43 @@ import jwt
 
 bp = Blueprint("main", __name__)
 
+def require_auth(f):
+    @wraps(f)
+    def wrapper(*args, **kwargs):
+        auth_header = request.headers.get("Authorization")
+
+        if not auth_header or not auth_header.startswith("Bearer "):
+            return jsonify({
+                "code": "authorization_header_missing_or_invalid",
+                "message": "Authorization header must be 'Bearer <token>'"
+            }), 401
+
+        token = auth_header[len("Bearer "):]
+
+        try:
+            payload = jwt.decode(
+                token,
+                current_app.config["JWT_SECRET"],
+                algorithms=["HS256"]
+            )
+        except jwt.ExpiredSignatureError:
+            return jsonify({
+                "code": "token_expired",
+                "message": "Token has expired"
+            }), 401
+        except jwt.InvalidTokenError:
+            return jsonify({
+                "code": "invalid_token",
+                "message": "Token is invalid"
+            }), 401
+
+        g.current_user_id = int(payload["sub"])
+
+        return f(*args, **kwargs)
+    return wrapper
 
 @bp.route("/health")
+@require_auth
 def health():
     return jsonify({"status": "ok"}), 200
 
@@ -99,7 +135,7 @@ def login():
     now = dt.datetime.utcnow()
     payload = {
         "sub": str(user.id),
-        "role": "user",  # or user.role if you have that field
+        "role": "user", 
         "exp": now + dt.timedelta(seconds=lifetime),
     }
 

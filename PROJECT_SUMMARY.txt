@@ -1,7 +1,13 @@
-## Bizowner_Deadlines Project Summary
+# Bizowner_Deadlines Project Summary
 
-Core idea: My app is about managing business owner deadlines.
-Main entry file: run.py
-App package: bizowner_deadlines
-User model fields: id, email, password_hash, created_at
-Auth so far: registration endpoint not done yet
+
+1. Core idea: App for managing business owners’ deadlines.
+2. Main entry: run.py
+3. App package: bizowner_deadlines
+4. User model: id, email, password_hash, created_at
+5. Auth: JWT-based login; protected routes use a 
+@require_auth decorator that reads and validates the token 
+from the Authorization header (we protected /health in 
+the last lesson).
+6. Config: JWT settings (including token lifetime) are stored 
+in the app config (e.g. app.config[...] / settings file).

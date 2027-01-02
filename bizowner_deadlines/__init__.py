@@ -1,12 +1,11 @@
-from flask import Flask, app  #import the Flask class from the flask module to create a Flask application
+from flask import Flask #import the Flask class from the flask module to create a Flask application
 from .extensions import db, migrate  #import the db and migrate objects from the extensions module to initialize the database and migration extensions
 from .config import BaseConfig, DevelopmentConfig, TestingConfig, ProductionConfig  #import the configuration classes from the config module
 from dotenv import load_dotenv  #import the load_dotenv function from the dotenv module to load environment variables from a .env file
 from .models import User
+import os  #import the os module to access environment variables
 
 load_dotenv()  #load environment variables from a .env file
-
-import os  #import the os module to access environment variables
 
 
 # function to create the Flask application
